@@ -3,21 +3,80 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>分岐プロトタイプ｜SNS → Kindle</title>
+<title>未来郵便｜SNS → Kindle</title>
+<meta name="theme-color" content="#14120f">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700&family=Zen+Kaku+Gothic+New:wght@400;500;700&family=Zen+Old+Mincho:wght@600;700&family=Zen+Kurenaido&display=swap">
 <style>
+  /* 未来郵便：暗い部屋に、冷たい青と暖かい灯りの2色だけ */
   :root{
-    --bg:#faf7f1; --card:#ffffff; --ink:#2b2620; --sub:#7a7264;
-    --sns:#8b98a8; --sns-bg:#eef1f5; --kindle:#e8833a; --kindle-bg:#fdf1e5;
-    --line:#e5ded2; --accent:#3f7d5a;
+    --bg:#14120f; --card:#1c1915; --ink:#f3efe8; --sub:#a59d90;
+    --sns:#4d6178; --sns-bg:#1d2026; --kindle:#e8a25a; --kindle-bg:#f7ecdc;
+    --line:#2a2621; --accent:#e8a25a; --warm-ink:#1f1206;
+    --cold:#8fa0b3; --cold-line:#2c323c;
+    --mincho:"Zen Old Mincho",serif; --hand:"Zen Kurenaido",sans-serif; --num:Inter,sans-serif;
   }
   *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
-  body{margin:0; font-family:"Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink);}
-  .wrap{max-width:480px; margin:0 auto; padding:20px 16px 48px;}
-  header{text-align:center; margin:8px 0 4px; position:relative;}
-  .info-btn{position:absolute; top:0; right:0; width:34px; height:34px; border-radius:50%; border:1.5px solid var(--line); background:#fff; font-family:Georgia,serif; font-style:italic; font-size:17px; color:var(--sub); cursor:pointer; line-height:1;}
-  header .kicker{font-size:12px; letter-spacing:.18em; color:var(--sub);}
-  header h1{font-size:22px; margin:6px 0 2px;}
-  header p{font-size:13px; color:var(--sub); margin:0 0 8px;}
+  body{margin:0; font-family:"Zen Kaku Gothic New","Hiragino Sans","Noto Sans JP",sans-serif; background:var(--bg); color:var(--ink);}
+  .wrap{max-width:480px; margin:0 auto; padding:16px 20px 48px;}
+  header{margin:0 0 4px; position:relative;}
+  .head-row{display:flex; align-items:center; justify-content:space-between;}
+  .kicker{font-size:12px; font-weight:500; letter-spacing:.04em; color:var(--sub);}
+  .kicker .t{font-family:var(--num);}
+  .info-btn{width:44px; height:44px; margin-right:-10px; border:none; background:transparent; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;}
+  header h1{margin:0; font-family:var(--mincho); font-size:27px; font-weight:700; line-height:1.4; letter-spacing:.02em;}
+  .lights-row{display:flex; align-items:center; gap:12px; margin-top:18px;}
+  .lights-row .lb{font-size:11px; color:var(--sub); flex:none;}
+  .lights{flex:1; display:grid; grid-template-columns:repeat(18,minmax(0,1fr)); gap:4px; align-items:center;}
+  .lights span{height:6px; border-radius:3px; background:#2e2a25;}
+  .lights span.on{background:var(--kindle); box-shadow:0 0 6px rgba(232,162,90,.7);}
+  .lights-row .ct{font-family:var(--num); font-size:12px; color:var(--sub); flex:none;}
+  .lights-row .ct b{color:var(--ink);}
+  /* はがき */
+  .letters{display:flex; flex-direction:column; gap:18px; margin-top:24px;}
+  .pc{display:grid; grid-template-columns:136px minmax(0,1fr); height:214px; width:100%; padding:0; text-align:left; font-family:inherit; border-radius:6px; overflow:hidden; cursor:pointer; transition:transform .15s;}
+  .pc:active{transform:scale(.985) !important;}
+  .pc img{width:136px; height:214px; object-fit:cover; display:block;}
+  .pc .body{position:relative; height:100%; padding:16px 14px 14px 16px; display:flex; flex-direction:column; min-width:0;}
+  .pc .stamp-box{position:absolute; right:12px; top:12px; width:36px; height:46px; padding:3px; border:2px dotted;}
+  .pc .stamp-box i{display:flex; width:100%; height:100%; align-items:center; justify-content:center;}
+  .pc .postmark{position:absolute; right:24px; top:44px; width:46px; height:46px; border-radius:23px; border:1.5px solid; transform:rotate(-14deg); display:flex; flex-direction:column; align-items:center; justify-content:center; font-family:var(--num); line-height:1.1;}
+  .pc .postmark .d{font-size:8px; font-weight:600;}
+  .pc .postmark .tm{font-size:11px; font-weight:700;}
+  .pc .who{font-size:10px; padding-right:38px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
+  .pc .ttl{font-family:var(--mincho); font-size:19px; font-weight:700; margin-top:4px;}
+  .pc .msg-lines{margin-top:14px; font-family:var(--hand); font-size:15px; line-height:27px; white-space:nowrap;}
+  .pc .msg-lines div{border-bottom:1px dashed;}
+  .pc .from{margin-top:auto; font-size:10.5px; text-align:right;}
+  .pc.cold{background:#1d2026; border:1px solid var(--cold-line); transform:rotate(-1deg); color:#dfe6ee;}
+  .pc.cold img{filter:saturate(.5) brightness(.85);}
+  .pc.cold .body{border-left:1px solid var(--cold-line);}
+  .pc.cold .stamp-box{border-color:#3d4550;} .pc.cold .stamp-box i{background:#4d6178;}
+  .pc.cold .postmark{border-color:rgba(143,166,191,.45); color:rgba(160,180,205,.7);}
+  .pc.cold .who,.pc.cold .from{color:var(--cold);}
+  .pc.cold .msg-lines{color:#a4b3c4;} .pc.cold .msg-lines div{border-color:#333a45;}
+  .pc.warm{background:var(--kindle-bg); border:1px solid rgba(232,162,90,.7); transform:rotate(.8deg); box-shadow:0 0 44px rgba(232,162,90,.38); color:#1f1206;}
+  .pc.warm .body{border-left:1px solid #ead9c4;}
+  .pc.warm .stamp-box{border-color:#e2c7a8;} .pc.warm .stamp-box i{background:#b4581c;}
+  .pc.warm .postmark{border-color:rgba(180,88,28,.6); color:rgba(160,76,22,.85);}
+  .pc.warm .who{color:#7a5a3c;} .pc.warm .from{color:#8a4512; font-weight:700;}
+  .pc.warm .msg-lines{color:#3a2a1c;} .pc.warm .msg-lines div{border-color:#e6d2b8;}
+  .hint{margin-top:20px; display:flex; align-items:center; justify-content:center; gap:6px; font-size:11.5px; color:var(--sub); text-align:center;}
+  .hint .dot{width:6px; height:6px; border-radius:3px; background:var(--kindle); box-shadow:0 0 6px rgba(232,162,90,.8); flex:none;}
+  .purpose{margin-top:8px; font-size:12px; line-height:1.7; color:var(--sub); text-align:center;}
+  /* Kindleへ直行するときの一瞬の画面 */
+  .opening{min-height:70vh; display:flex; flex-direction:column; align-items:center; justify-content:center; text-align:center; padding:24px 12px;}
+  .opening .orb{width:120px; height:120px; border-radius:60px; background:var(--kindle); box-shadow:0 0 80px 30px rgba(232,162,90,.45); display:flex; flex-direction:column; align-items:center; justify-content:center; color:var(--warm-ink);}
+  .opening .orb small{font-size:11px; font-weight:700;}
+  .opening .orb b{font-family:var(--num); font-size:40px; line-height:1;}
+  .opening h2{margin:40px 0 0; font-family:var(--mincho); font-size:22px;}
+  .opening p{margin:8px 0 0; font-size:13px; color:#c9b8a2;}
+  .opening.cold p{color:var(--cold); line-height:1.7;}
+  .opening.cold .note{font-size:11.5px; color:var(--sub);}
+  .orb-cold{width:96px; height:96px; border-radius:48px; background:#1d2026; border:1px solid var(--cold-line); display:flex; align-items:center; justify-content:center;}
+  .pause-chip{margin-top:22px; display:inline-flex; align-items:center; gap:8px; padding:8px 14px; border-radius:999px; background:#1d2026; border:1px solid var(--cold-line); font-size:12px; color:#c4d3e3;}
+  .dot-cold{width:6px; height:6px; border-radius:3px; background:var(--cold); flex:none;}
   .view{display:none;}
   .view.active{display:block;}
   .fork-cards{display:flex; flex-direction:column; gap:14px; margin-top:14px;}
@@ -33,30 +92,30 @@
   .fork-card .ident{display:inline-block; font-size:12.5px; font-weight:700; padding:3px 10px; border-radius:999px; margin:2px 0 6px;}
   .fork-card.sns .ident{background:#dde4ec; color:#5a6a7d;}
   .fork-card.kindle .ident{background:#f7ddba; color:#9a5a1d;}
-  .bright{background:#eaf4ee; border:1.5px solid #bfdcc9; border-radius:14px; padding:16px; text-align:center; margin-top:10px;}
-  .bright .num{font-size:34px; font-weight:800; color:#265c3d; line-height:1.1;}
-  .bright .cap{font-size:13px; color:#265c3d; margin-top:2px;}
+  .bright{background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; text-align:center; margin-top:10px;}
+  .bright .num{font-family:var(--num); font-size:34px; font-weight:700; color:var(--kindle); line-height:1.1;}
+  .bright .cap{font-size:13px; color:var(--sub); margin-top:2px;}
   .counter-box{margin:14px auto 2px; max-width:340px;}
   .counter-num{font-size:15px; font-weight:700;}
   .counter-num span{font-size:24px; color:var(--kindle);}
-  .gauge{height:10px; background:#e8e0cf; border-radius:999px; overflow:hidden; margin:8px 0 6px;}
+  .gauge{height:10px; background:#2e2a25; border-radius:999px; overflow:hidden; margin:8px 0 6px;}
   .gauge-fill{height:100%; background:linear-gradient(90deg,#e8a04a,#e8833a); width:0%; transition:width .4s;}
   .counter-cap{font-size:11.5px; color:var(--sub); line-height:1.6;}
   .stamps{display:flex; gap:6px; justify-content:center; margin:12px 0 4px; flex-wrap:wrap;}
   .stamp{width:28px; height:28px; border-radius:50%; border:2px solid #cbbfa7; display:flex; align-items:center; justify-content:center; font-size:10.5px; color:#a08c5f; background:#fff;}
   .stamp.on{background:var(--kindle); border-color:var(--kindle); color:#fff; font-weight:700;}
-  .dose-link{display:block; width:100%; margin-top:16px; padding:13px; background:none; border:1.5px dashed #b9ac93; border-radius:12px; font-size:14px; color:var(--ink); cursor:pointer; font-family:inherit;}
+  .dose-link{display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:44px; margin-top:6px; padding:8px; background:none; border:none; font-size:12px; color:var(--sub); cursor:pointer; font-family:inherit;}
   .learn-toggle{width:100%; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13.5px; color:var(--sub); cursor:pointer; font-family:inherit; margin-top:12px; text-align:left;}
-  .row-btns{display:flex; gap:10px; margin-top:14px;}
-  .ghost{flex:1; padding:11px; border-radius:10px; border:1px solid var(--line); background:var(--card); font-size:13.5px; cursor:pointer; font-family:inherit; color:var(--ink);}
-  .primary{display:block; width:100%; padding:15px; border:none; border-radius:12px; background:var(--ink); color:#fff; font-size:16px; cursor:pointer; font-family:inherit; margin-top:14px;}
+  .row-btns{display:flex; gap:10px; margin-top:10px;}
+  .ghost{flex:1; padding:11px; min-height:44px; border-radius:12px; border:1px solid var(--line); background:var(--card); font-size:13.5px; cursor:pointer; font-family:inherit; color:var(--ink);}
+  .primary{display:block; width:100%; padding:15px; border:none; border-radius:12px; background:var(--kindle); color:var(--warm-ink); font-weight:700; font-size:16px; cursor:pointer; font-family:inherit; margin-top:14px;}
   .primary.kindle{background:var(--kindle);}
-  .primary.sns{background:var(--sns);}
+  .primary.sns{background:var(--sns); color:#fff;}
   .note{font-size:12.5px; color:var(--sub); line-height:1.7; margin-top:10px;}
-  .msg{background:#eaf4ee; border:1px solid #bfdcc9; color:#265c3d; border-radius:10px; padding:10px 12px; font-size:13.5px; margin-top:12px; line-height:1.6;}
+  .msg{background:var(--card); border:1px solid var(--line); color:var(--ink); border-radius:10px; padding:10px 12px; font-size:13.5px; margin-top:12px; line-height:1.6;}
   h3.sec{font-size:15px; margin:22px 0 8px;}
   label.f{display:block; font-size:13px; color:var(--sub); margin:14px 0 6px;}
-  select,input[type=text]{width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:#fff; font-family:inherit; color:var(--ink);}
+  select,input[type=text]{width:100%; padding:12px; font-size:16px; border:1px solid var(--line); border-radius:10px; background:var(--card); font-family:inherit; color:var(--ink);}
   table.stats{width:100%; border-collapse:collapse; font-size:14px; margin-top:8px;}
   table.stats td{padding:9px 6px; border-bottom:1px solid var(--line);}
   table.stats td:last-child{text-align:right; font-weight:700;}
@@ -70,14 +129,14 @@
   .board-wrap{display:flex; justify-content:center; margin-top:10px;}
   canvas{background:#22201d; border-radius:10px; width:min(68vw,240px); height:auto;}
   .pad{display:grid; grid-template-columns:repeat(4,1fr); gap:10px; margin-top:14px;}
-  .pad button{padding:16px 0; font-size:19px; border-radius:12px; border:1px solid var(--line); background:var(--card); cursor:pointer; font-family:inherit;}
+  .pad button{padding:16px 0; font-size:19px; border-radius:12px; border:1px solid var(--line); background:var(--card); color:var(--ink); cursor:pointer; font-family:inherit;}
   .backlink{display:inline-block; margin-bottom:6px; font-size:13.5px; color:var(--accent); background:none; border:none; cursor:pointer; font-family:inherit; padding:4px 0;}
   /* --- シミュレーション --- */
-  .phone{border:3px solid #33302b; border-radius:38px; background:#fff; max-width:350px; margin:10px auto 0; padding:14px 14px 20px; min-height:600px; box-shadow:0 10px 30px rgba(60,50,30,.14);}
+  .phone{--bg:#faf7f1; --card:#ffffff; --ink:#2b2620; --sub:#7a7264; --sns:#8b98a8; --sns-bg:#eef1f5; --kindle:#e8833a; --kindle-bg:#fdf1e5; --line:#e5ded2; --accent:#3f7d5a; color:var(--ink); border:3px solid #33302b; border-radius:38px; background:#fff; max-width:350px; margin:10px auto 0; padding:14px 14px 20px; min-height:600px; box-shadow:0 10px 30px rgba(60,50,30,.14);}
   .phone .notch{width:110px; height:20px; background:#33302b; border-radius:0 0 12px 12px; margin:-14px auto 12px;}
   .sim-stage{display:none;}
   .sim-stage.on{display:block;}
-  .sim-cap{max-width:350px; margin:12px auto 0; font-size:13.5px; line-height:1.75; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 13px;}
+  .sim-cap{max-width:350px; margin:12px auto 0; font-size:13.5px; line-height:1.75; color:var(--ink); background:var(--card); border:1px solid var(--line); border-radius:12px; padding:11px 13px;}
   .sim-cap b{color:var(--kindle);}
   .store-app{display:flex; gap:12px; align-items:center; padding:14px 4px;}
   .store-icon{width:58px; height:58px; border-radius:14px; background:linear-gradient(135deg,#fdf1e5,#f7ddba); border:1.5px solid #e8c9a8; display:flex; align-items:center; justify-content:center; font-size:25px; flex:none;}
@@ -103,49 +162,55 @@
 <body>
 <div class="wrap">
   <header>
-    <button class="info-btn" id="btn-info" aria-label="このアプリについて">i</button>
-    <h1>どっちの30分にする？</h1>
-    <div class="counter-box">
-      <div class="counter-num">前進カウント <span id="hd-count">0</span> 回</div>
-      <div class="gauge"><div class="gauge-fill" id="hd-gauge"></div></div>
+    <div class="head-row">
+      <div class="kicker"><span class="t" id="now-time">--:--</span>　30分後の自分から、2通</div>
+      <button class="info-btn" id="btn-info" aria-label="このアプリについて">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a59d90" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.5"/></svg>
+      </button>
+    </div>
+    <h1>どっちの30分を、<br>受け取る？</h1>
+    <div class="lights-row">
+      <div class="lb">部屋の灯り</div>
+      <div class="lights" id="hd-lights" aria-hidden="true"></div>
+      <div class="ct"><b id="hd-count">0</b> / <span id="hd-next">18</span></div>
     </div>
   </header>
 
-  <!-- 分岐画面 -->
+  <!-- 分岐画面（未来郵便：30分後の自分から2通届く） -->
   <section id="view-fork" class="view active">
-    <div id="dose-done-msg" class="msg" style="display:none;">服用おわり。衝動の様子はどう？ もう一度、どっちに進むか選んでみて。</div>
-    <div class="fork-cards">
-      <button class="fork-card sns" id="btn-sns">
-        <div class="art artimg"><img src="sns.jpg" alt="深夜、ソファでスマホを見続けて消耗している人"></div>
-        <h2>いつものスクロール</h2>
-        <div class="ident">気づいたら時間が過ぎている人</div>
-        <p>30分溶けて、目が疲れて、やるはずだったことが残ってる自分。</p>
-      </button>
-
-      <button class="fork-card kindle" id="btn-kindle">
-        <div class="art">
-          <svg width="150" height="110" viewBox="0 0 150 110" aria-hidden="true">
-            <path d="M75 22 C64 12 46 10 32 13 V92 C46 89 64 91 75 100 C86 91 104 89 118 92 V13 C104 10 86 12 75 22 Z" fill="#fff" stroke="#e8833a" stroke-width="2.5" stroke-linejoin="round"/>
-            <path d="M75 22 V100" stroke="#e8833a" stroke-width="2"/>
-            <rect x="63" y="12" width="9" height="26" fill="#c9403b"/>
-            <text id="cover-title" x="45" y="52" font-size="9.5" fill="#7a7264" text-anchor="middle">読んでいる本</text>
-            <text id="cover-title2" x="45" y="66" font-size="9.5" fill="#7a7264" text-anchor="middle"></text>
-            <path d="M88 44 h20 M88 56 h20 M88 68 h14" stroke="#e8c9a8" stroke-width="3" stroke-linecap="round"/>
-          </svg>
+    <div id="dose-done-msg" class="msg" style="display:none;">服用おわり。衝動の様子はどう？ もう一度、どっちの手紙を受け取るか選んでみて。</div>
+    <div class="letters">
+      <button class="pc cold" id="btn-sns" aria-label="スクロール地獄の手紙を受け取る">
+        <img src="sns.jpg" alt="深夜、ソファでスマホを見続けて消耗している人" style="object-position:50% 40%;">
+        <div class="body">
+          <div class="stamp-box"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#c4d3e3" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/></svg></i></div>
+          <div class="postmark" aria-hidden="true"><span class="d js-post-date"></span><span class="tm js-post-time"></span></div>
+          <div class="who">気づいたら時間が過ぎている人</div>
+          <div class="ttl">スクロール地獄</div>
+          <div class="msg-lines"><div>30分が溶けて、</div><div>目が疲れて、</div><div>やることが残ってた。</div></div>
+          <div class="from">30分後の、いつもの自分より</div>
         </div>
-        <h2>続きを読む</h2>
-        <div class="ident" id="kindle-ident">読みたい本を読み進める人</div>
-        <p id="kindle-caption">読みかけの本を、5分だけ。1ページでも勝ち。</p>
-        <p id="kindle-purpose" style="display:none; margin-top:5px; color:#9a5a1d; font-weight:700;"></p>
+      </button>
+
+      <button class="pc warm" id="btn-kindle" aria-label="続きを読むの手紙を受け取って、Kindleを開く">
+        <img src="kindle.jpg" alt="夜のデスクで、ひらめきの光に包まれながら楽しそうに電子書籍を読む人" style="object-position:46% 35%;">
+        <div class="body">
+          <div class="stamp-box"><i><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5z"/></svg></i></div>
+          <div class="postmark" aria-hidden="true"><span class="d js-post-date"></span><span class="tm js-post-time"></span></div>
+          <div class="who" id="kindle-ident">読みたい本を読み進める人</div>
+          <div class="ttl">続きを読む</div>
+          <div class="msg-lines"><div id="kindle-line1">30分のうち5分、</div><div>本を開いただけで、</div><div>学びがひとつ残ったよ。</div></div>
+          <div class="from">30分後の、読み進める自分より</div>
+        </div>
       </button>
     </div>
 
-    <button class="learn-toggle" id="fork-learn-toggle">これまでの学び（<span id="fork-learn-count">0</span>件）<span id="fork-learn-chev" style="float:right;">▾</span></button>
-    <div id="fork-learn" style="display:none;">
-      <ul class="log" id="fork-learn-list" style="margin-top:8px;"></ul>
-    </div>
+    <div class="hint"><span class="dot"></span>灯りの手紙をタップすると、そのままKindleが開きます</div>
+    <p class="purpose" id="kindle-purpose" style="display:none;"></p>
 
-    <button class="dose-link" id="btn-dose">衝動が強くて分岐だけじゃ落ちなさそうなとき<br>→ 服用する（視空間タスク 3分）</button>
+    <button class="dose-link" id="btn-dose">衝動が強いときは　視空間タスク <span id="dose-min">3</span>分
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#a59d90" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
+    </button>
 
     <div class="row-btns">
       <button class="ghost" id="btn-to-stats">記録を見る</button>
@@ -153,12 +218,31 @@
     </div>
   </section>
 
+  <!-- Kindleへ直行（手紙を受け取った瞬間） -->
+  <section id="view-opening" class="view">
+    <div class="opening">
+      <div class="orb"><small>前進</small><b id="open-count">0</b></div>
+      <h2>灯りがひとつ、ともった</h2>
+      <p>Kindleを開いています…</p>
+      <button class="ghost" id="open-web" style="flex:none; width:100%; max-width:320px; margin-top:36px;">開かないときは Web版で読む</button>
+      <button class="backlink" id="open-back" style="margin-top:10px; min-height:44px;">分岐に戻る</button>
+    </div>
+  </section>
+
   <!-- 遷移画面 -->
   <section id="view-result" class="view">
-    <h3 class="sec" id="result-title"></h3>
-    <p class="note" id="result-note"></p>
-    <button class="primary" id="result-open"></button>
-    <button class="ghost" id="result-web" style="width:100%; margin-top:10px;"></button>
+    <div class="opening cold">
+      <div class="orb-cold" aria-hidden="true">
+        <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#c4d3e3" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="1.5"/><path d="M3.5 6l8.5 7 8.5-7"/></svg>
+      </div>
+      <h2 id="result-title">いつもの30分へ</h2>
+      <p id="result-note"></p>
+      <div class="pause-chip"><span class="dot-cold"></span>このあと30分は、手紙の配達をお休みします</div>
+      <button class="primary sns" id="result-open" style="max-width:320px; margin-top:28px;"></button>
+      <button class="ghost" id="result-web" style="flex:none; width:100%; max-width:320px; margin-top:10px;"></button>
+      <p class="note" id="result-sub" style="max-width:320px; margin-top:14px;"></p>
+      <button class="backlink" id="result-back" style="margin-top:6px; min-height:44px; color:var(--sub);">やっぱり、手紙を選び直す</button>
+    </div>
     <div id="result-learn-box" style="display:none; margin-top:18px; border-top:1px solid var(--line); padding-top:6px;">
       <h3 class="sec">学びの蓄積</h3>
       <p class="note" id="learn-last" style="margin-top:0;"></p>
@@ -167,7 +251,6 @@
       <button class="primary" id="learn-save" style="background:var(--accent);">記録する</button>
       <p class="msg" id="learn-saved" style="display:none;">記録した。次に開いたとき、前回の学びとしてここに出る。</p>
     </div>
-    <button class="ghost" id="result-back" style="width:100%; margin-top:10px;">分岐に戻る</button>
   </section>
 
   <!-- パス中 -->
@@ -214,7 +297,6 @@
     </table>
     <h3 class="sec">最近の記録</h3>
     <ul class="log" id="log-list"></ul>
-    <button class="ghost" id="btn-to-learn" style="width:100%; margin-bottom:10px;">学びの記録を見る</button>
     <button class="ghost" id="stats-reset" style="width:100%;">記録を消す</button>
   </section>
 
@@ -533,43 +615,35 @@
     var views = document.querySelectorAll(".view");
     for(var i=0;i<views.length;i++) views[i].classList.remove("active");
     $("view-"+view).classList.add("active");
-    if(view === "fork") renderForkLearn();
+    document.querySelector("header").style.display = view === "fork" ? "" : "none";
+    if(view === "fork") refreshPostmarks();
     window.scrollTo(0,0);
   }
 
-  function renderForkLearn(){
-    var a = loadLearnings();
-    $("fork-learn-count").textContent = a.length;
-    var ul = $("fork-learn-list");
-    ul.innerHTML = "";
-    if(!a.length){
-      ul.innerHTML = "<li>まだ学びの記録がない。Kindle側を選んで読むと、ここに貯まっていく</li>";
-      return;
-    }
-    var tail = a.slice(-5).reverse();
-    for(var i=0;i<tail.length;i++){
-      var li = document.createElement("li");
-      var sp = document.createElement("span");
-      sp.textContent = fmtDate(tail[i].t);
-      li.appendChild(sp);
-      li.appendChild(document.createTextNode(tail[i].memo + (tail[i].book ? "（" + tail[i].book + "）" : "")));
-      ul.appendChild(li);
-    }
+  /* 消印は「今からちょうど30分後」。開くたび・30秒ごとに取り直す */
+  function pad2(n){ return (n < 10 ? "0" : "") + n; }
+  function refreshPostmarks(){
+    var now = new Date(), later = new Date(now.getTime() + 30 * 60000);
+    $("now-time").textContent = pad2(now.getHours()) + ":" + pad2(now.getMinutes());
+    var d = (later.getMonth() + 1) + "." + later.getDate();
+    var t = pad2(later.getHours()) + ":" + pad2(later.getMinutes());
+    var ds = document.querySelectorAll(".js-post-date"), ts = document.querySelectorAll(".js-post-time"), i;
+    for(i = 0; i < ds.length; i++) ds[i].textContent = d;
+    for(i = 0; i < ts.length; i++) ts[i].textContent = t;
   }
+  setInterval(refreshPostmarks, 30000);
 
   function applySettings(){
-    var title = settings.book && settings.book.trim() ? settings.book.trim() : "読んでいる本";
-    var a = title.slice(0,7), b = title.slice(7,14);
-    $("cover-title").textContent = a; $("cover-title2").textContent = b;
     var ident = settings.identity && settings.identity.trim() ? settings.identity.trim() : "読みたい本を読み進める人";
     $("kindle-ident").textContent = ident;
-    $("kindle-caption").textContent = "「" + title + "」を" + (settings.readMin || 5) + "分だけ読む。1ページでも勝ち。";
+    $("kindle-line1").textContent = "30分のうち" + (settings.readMin || 5) + "分、";
+    $("dose-min").textContent = settings.dose || 3;
     $("set-sns").value = settings.sns; $("set-book").value = settings.book || "";
     $("set-identity").value = settings.identity || "";
     $("set-purpose").value = settings.purpose || "";
     var kp = $("kindle-purpose");
     if(settings.purpose && settings.purpose.trim()){
-      kp.textContent = "狙い：" + settings.purpose.trim();
+      kp.textContent = "狙い　" + settings.purpose.trim();
       kp.style.display = "block";
     }else{ kp.style.display = "none"; }
     $("set-readmin").value = String(settings.readMin || 5);
@@ -586,14 +660,7 @@
     updateStampUI();
     pendingDest = dest;
     if(dest === "sns") setPass();
-    var lb = $("result-learn-box");
-    if(dest === "kindle"){
-      lb.style.display = "block";
-      $("learn-last").textContent = lastLearningText();
-      $("learn-saved").style.display = "none";
-    }else{
-      lb.style.display = "none";
-    }
+    $("result-learn-box").style.display = "none";
     var sns = SNS[settings.sns];
     if(dest === "kindle"){
       $("result-title").textContent = "Kindleへ進む";
@@ -601,19 +668,28 @@
       var b = $("result-open"); b.textContent = "Kindleを開く"; b.className = "primary kindle";
       var w = $("result-web"); w.textContent = "Kindle（Web版・クラウドリーダー）を開く"; w.style.display = "block";
     }else{
-      $("result-title").textContent = sns.name + "へ進む";
-      $("result-note").textContent = settings.snsOpen === "direct"
-        ? "そのまま通す。罰なし。選んだ事実だけ記録した。"
-        : "そのまま通す。罰なし。ボタンでショートカット「ブンキ・パス」が30分のパスを記録してからXを開く（未作成だとエラーになる。作り方はⓘの手順）。";
-      var b2 = $("result-open"); b2.textContent = settings.snsOpen === "direct" ? sns.name + "アプリを開く" : sns.name + "へ進む（ブンキ・パス経由）"; b2.className = "primary sns";
-      var w2 = $("result-web"); w2.textContent = sns.name + "（Web）を開く"; w2.style.display = "block";
+      $("result-title").textContent = "いつもの30分へ";
+      $("result-note").textContent = "罰はなし。選んだことだけ、そっと残しておくね。";
+      $("result-sub").textContent = settings.snsOpen === "direct"
+        ? ""
+        : "ショートカット「ブンキ・パス」経由で" + sns.name + "を開きます（未作成ならⓘの手順で作ってね）。";
+      var b2 = $("result-open"); b2.textContent = sns.name + "を開く"; b2.className = "primary sns";
+      var w2 = $("result-web"); w2.textContent = sns.name + "（Web）で開く"; w2.style.display = "block";
     }
     show("result");
-    if(dest === "kindle"){
-      setTimeout(function(){ try{ window.location.href = "kindle://"; }catch(e){} }, 600);
-    }
   }
-  $("btn-kindle").addEventListener("click", function(){ choose("kindle"); });
+  /* 灯りの手紙を受け取ったら、結果画面を挟まずにそのままKindleへ */
+  function receiveKindle(){
+    pushLog("kindle");
+    updateStampUI();
+    pendingDest = "kindle";
+    $("open-count").textContent = forwardTotal().total;
+    show("opening");
+    window.location.href = "kindle://";
+  }
+  $("btn-kindle").addEventListener("click", receiveKindle);
+  $("open-web").addEventListener("click", function(){ window.open("https://read.amazon.co.jp/", "_blank"); });
+  $("open-back").addEventListener("click", function(){ show("fork"); });
   $("btn-sns").addEventListener("click", function(){ choose("sns"); });
 
   $("result-open").addEventListener("click", function(){
@@ -635,13 +711,6 @@
     $("learn-input").value = "";
     $("learn-saved").style.display = "block";
     $("learn-last").textContent = lastLearningText();
-  });
-  $("btn-to-learn").addEventListener("click", function(){ renderLearn(); show("learn"); });
-  $("fork-learn-toggle").addEventListener("click", function(){
-    var box = $("fork-learn");
-    var open = box.style.display !== "none";
-    box.style.display = open ? "none" : "block";
-    $("fork-learn-chev").textContent = open ? "▾" : "▴";
   });
 
   /* ---------- 画面遷移 ---------- */
@@ -704,7 +773,10 @@
         if(i === MILESTONES.length - 1){ base = MILESTONES[i]; next = MILESTONES[i]; }
       }
       var pct = next === base ? 100 : Math.min(100, Math.round((f.total - base) / (next - base) * 100));
-      $("hd-gauge").style.width = pct + "%";
+      var lit = Math.round(pct / 100 * 18), html = "";
+      for(i = 0; i < 18; i++) html += i < lit ? '<span class="on"></span>' : "<span></span>";
+      $("hd-lights").innerHTML = html;
+      $("hd-next").textContent = next;
     }
   }
   function renderStats(){
@@ -920,6 +992,7 @@
   applyUrlParams();
   applySettings();
   updateStampUI();
+  refreshPostmarks();
   resetDose();
   refreshShareLink();
   if(/[?&]auto=1/.test(location.search) && passActive()){
