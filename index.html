@@ -35,9 +35,36 @@
   .lights-row .ct b{color:var(--ink);}
   /* はがき */
   .letters{display:flex; flex-direction:column; gap:18px; margin-top:24px;}
-  .pc{display:grid; grid-template-columns:136px minmax(0,1fr); height:214px; width:100%; padding:0; text-align:left; font-family:inherit; border-radius:6px; overflow:hidden; cursor:pointer; transition:transform .15s;}
-  .pc:active{transform:scale(.985) !important;}
-  .pc img{width:136px; height:214px; object-fit:cover; display:block;}
+  .pc{position:relative; display:grid; grid-template-columns:136px minmax(0,1fr); height:232px; width:100%; padding:0; text-align:left; font-family:inherit; border-radius:6px; overflow:hidden; cursor:pointer; transform:rotate(var(--tilt)); transition:transform .18s ease, box-shadow .25s ease, opacity .25s ease, filter .25s ease;}
+  .pc img{width:136px; height:232px; object-fit:cover; display:block;}
+  @media (hover:hover){ .pc:hover{transform:rotate(0deg) translateY(-3px);} }
+  .pc:active{transform:rotate(0deg) scale(.98);}
+  .pc:focus-visible,.ghost:focus-visible,.dose-link:focus-visible,.backlink:focus-visible,.primary:focus-visible,.info-btn:focus-visible{outline:2px solid var(--kindle); outline-offset:3px;}
+  .pc[disabled]{cursor:default;}
+  .letters.chosen .pc{pointer-events:none;}
+  .letters.chosen .pc:not(.picked){opacity:.35; filter:saturate(.4);}
+  .letters.chosen .pc.picked{transform:rotate(0deg) scale(1.02);}
+  .pc .act{margin-top:10px; display:flex; align-items:center; justify-content:center; gap:4px; min-height:32px; border-radius:999px; font-size:12px; font-weight:700;}
+  .pc .act svg{transition:transform .18s ease;}
+  @media (hover:hover){ .pc:hover .act svg{transform:translateX(3px);} }
+  .pc.cold .act{border:1px solid #4d6178; color:#c4d3e3;}
+  .pc.warm .act{background:#b4581c; color:#fff; box-shadow:0 2px 10px rgba(180,88,28,.35);}
+  /* 届く・消印を押す */
+  @keyframes deliver{from{opacity:0; transform:translateY(18px) rotate(var(--tilt));} to{opacity:1; transform:rotate(var(--tilt));}}
+  @keyframes stamp{0%{opacity:0; transform:rotate(-14deg) scale(1.5);} 60%{opacity:1; transform:rotate(-14deg) scale(.94);} 100%{opacity:1; transform:rotate(-14deg) scale(1);}}
+  @keyframes rise{from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:none;}}
+  @keyframes bloom{from{opacity:0; transform:scale(.6);} to{opacity:1; transform:scale(1);}}
+  @keyframes pop{0%{transform:scale(1);} 40%{transform:scale(1.25);} 100%{transform:scale(1);}}
+  @keyframes ignite{from{background:#2e2a25; box-shadow:none;} to{background:var(--kindle); box-shadow:0 0 10px rgba(232,162,90,1);}}
+  .anim .pc{animation:deliver .5s cubic-bezier(.2,.8,.2,1) both;}
+  .anim .pc.warm{animation-delay:.12s;}
+  .anim .pc .postmark{animation:stamp .35s ease-out both; animation-delay:.55s;}
+  .anim .pc.warm .postmark{animation-delay:.68s;}
+  .view.active .opening > *{animation:rise .35s ease-out both;}
+  .view.active .opening .orb,.view.active .opening .orb-cold{animation:bloom .45s cubic-bezier(.2,.8,.2,1) both;}
+  .orb b.bump{display:inline-block; animation:pop .4s ease-out;}
+  .lights span.new{animation:ignite .6s ease-out .2s both;}
+  @media (prefers-reduced-motion:reduce){ *,*::before,*::after{animation:none !important; transition:none !important;} }
   .pc .body{position:relative; height:100%; padding:16px 14px 14px 16px; display:flex; flex-direction:column; min-width:0;}
   .pc .stamp-box{position:absolute; right:12px; top:12px; width:36px; height:46px; padding:3px; border:2px dotted;}
   .pc .stamp-box i{display:flex; width:100%; height:100%; align-items:center; justify-content:center;}
@@ -46,17 +73,19 @@
   .pc .postmark .tm{font-size:11px; font-weight:700;}
   .pc .who{font-size:10px; padding-right:38px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;}
   .pc .ttl{font-family:var(--mincho); font-size:19px; font-weight:700; margin-top:4px;}
-  .pc .msg-lines{margin-top:14px; font-family:var(--hand); font-size:15px; line-height:27px; white-space:nowrap;}
+  .pc .msg-lines{margin-top:10px; font-family:var(--hand); font-size:15px; line-height:27px; white-space:nowrap;}
   .pc .msg-lines div{border-bottom:1px dashed;}
-  .pc .from{margin-top:auto; font-size:10.5px; text-align:right;}
-  .pc.cold{background:#1d2026; border:1px solid var(--cold-line); transform:rotate(-1deg); color:#dfe6ee;}
+  .pc .from{margin-top:6px; font-size:10.5px; text-align:right;}
+  .pc .msg-lines + .from{margin-top:auto;}
+  .pc.cold{--tilt:-1deg; background:#1d2026; border:1px solid var(--cold-line); color:#dfe6ee;}
   .pc.cold img{filter:saturate(.5) brightness(.85);}
   .pc.cold .body{border-left:1px solid var(--cold-line);}
   .pc.cold .stamp-box{border-color:#3d4550;} .pc.cold .stamp-box i{background:#4d6178;}
   .pc.cold .postmark{border-color:rgba(143,166,191,.45); color:rgba(160,180,205,.7);}
   .pc.cold .who,.pc.cold .from{color:var(--cold);}
   .pc.cold .msg-lines{color:#a4b3c4;} .pc.cold .msg-lines div{border-color:#333a45;}
-  .pc.warm{background:var(--kindle-bg); border:1px solid rgba(232,162,90,.7); transform:rotate(.8deg); box-shadow:0 0 44px rgba(232,162,90,.38); color:#1f1206;}
+  .pc.warm{--tilt:.8deg; background:var(--kindle-bg); border:1px solid rgba(232,162,90,.7); box-shadow:0 0 44px rgba(232,162,90,.38); color:#1f1206;}
+  @media (hover:hover){ .pc.warm:hover{box-shadow:0 0 60px rgba(232,162,90,.55);} }
   .pc.warm .body{border-left:1px solid #ead9c4;}
   .pc.warm .stamp-box{border-color:#e2c7a8;} .pc.warm .stamp-box i{background:#b4581c;}
   .pc.warm .postmark{border-color:rgba(180,88,28,.6); color:rgba(160,76,22,.85);}
@@ -104,7 +133,9 @@
   .stamps{display:flex; gap:6px; justify-content:center; margin:12px 0 4px; flex-wrap:wrap;}
   .stamp{width:28px; height:28px; border-radius:50%; border:2px solid #cbbfa7; display:flex; align-items:center; justify-content:center; font-size:10.5px; color:#a08c5f; background:#fff;}
   .stamp.on{background:var(--kindle); border-color:var(--kindle); color:#fff; font-weight:700;}
-  .dose-link{display:flex; align-items:center; justify-content:center; gap:6px; width:100%; min-height:44px; margin-top:6px; padding:8px; background:none; border:none; font-size:12px; color:var(--sub); cursor:pointer; font-family:inherit;}
+  .dose-link{display:flex; align-items:center; justify-content:center; gap:6px; width:auto; min-height:44px; margin:12px auto 0; padding:8px 16px; background:none; border:1px solid var(--line); border-radius:999px; font-size:12px; color:var(--sub); cursor:pointer; font-family:inherit; transition:border-color .2s, color .2s;}
+  @media (hover:hover){ .dose-link:hover{border-color:#4a443b; color:var(--ink);} .ghost:hover{border-color:#4a443b;} }
+  .ghost:active,.dose-link:active,.primary:active{transform:scale(.98);}
   .learn-toggle{width:100%; background:#fff; border:1px solid var(--line); border-radius:12px; padding:10px 12px; font-size:13.5px; color:var(--sub); cursor:pointer; font-family:inherit; margin-top:12px; text-align:left;}
   .row-btns{display:flex; gap:10px; margin-top:10px;}
   .ghost{flex:1; padding:11px; min-height:44px; border-radius:12px; border:1px solid var(--line); background:var(--card); font-size:13.5px; cursor:pointer; font-family:inherit; color:var(--ink);}
@@ -168,7 +199,7 @@
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#a59d90" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 7.5v.5"/></svg>
       </button>
     </div>
-    <h1>どっちの30分を、<br>受け取る？</h1>
+    <h1>どっちの未来を受け取る？</h1>
     <div class="lights-row">
       <div class="lb">部屋の灯り</div>
       <div class="lights" id="hd-lights" aria-hidden="true"></div>
@@ -179,7 +210,7 @@
   <!-- 分岐画面（未来郵便：30分後の自分から2通届く） -->
   <section id="view-fork" class="view active">
     <div id="dose-done-msg" class="msg" style="display:none;">服用おわり。衝動の様子はどう？ もう一度、どっちの手紙を受け取るか選んでみて。</div>
-    <div class="letters">
+    <div class="letters anim" id="letters">
       <button class="pc cold" id="btn-sns" aria-label="スクロール地獄の手紙を受け取る">
         <img src="sns.jpg" alt="深夜、ソファでスマホを見続けて消耗している人" style="object-position:50% 40%;">
         <div class="body">
@@ -189,6 +220,7 @@
           <div class="ttl">スクロール地獄</div>
           <div class="msg-lines"><div>30分が溶けて、</div><div>目が疲れて、</div><div>やることが残ってた。</div></div>
           <div class="from">30分後の、憂鬱な自分より</div>
+          <div class="act">受け取って Xへ<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div>
         </div>
       </button>
 
@@ -201,11 +233,12 @@
           <div class="ttl">続きを読む</div>
           <div class="msg-lines"><div id="kindle-line1">30分のうち5分、</div><div>本を開いただけで、</div><div>学びがひとつ残ったよ。</div></div>
           <div class="from">30分後の、読み進める自分より</div>
+          <div class="act">受け取って Kindleへ<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="M13 6l6 6-6 6"/></svg></div>
         </div>
       </button>
     </div>
 
-    <div class="hint"><span class="dot"></span>灯りの手紙をタップすると、そのままKindleが開きます</div>
+    <div class="hint"><span class="dot"></span>どちらかの手紙をタップして受け取る</div>
     <p class="purpose" id="kindle-purpose" style="display:none;"></p>
 
     <button class="dose-link" id="btn-dose">衝動が強いときは　視空間タスク <span id="dose-min">3</span>分
@@ -616,7 +649,7 @@
     for(var i=0;i<views.length;i++) views[i].classList.remove("active");
     $("view-"+view).classList.add("active");
     document.querySelector("header").style.display = view === "fork" ? "" : "none";
-    if(view === "fork") refreshPostmarks();
+    if(view === "fork"){ refreshPostmarks(); resetLetters(); }
     window.scrollTo(0,0);
   }
 
@@ -679,18 +712,58 @@
     show("result");
   }
   /* 灯りの手紙を受け取ったら、結果画面を挟まずにそのままKindleへ */
+  /* 選んだ手紙だけを残して、もう片方を沈める。二度押しも防ぐ */
+  var choosing = false;
+  function markChosen(btn){
+    if(choosing) return false;
+    choosing = true;
+    var box = $("letters");
+    box.classList.remove("anim");    // 配達アニメの最終状態が「沈める」表現を上書きしないように
+    box.classList.add("chosen");
+    btn.classList.add("picked");
+    try{ if(navigator.vibrate) navigator.vibrate(12); }catch(e){}
+    return true;
+  }
+  function resetLetters(){
+    choosing = false;
+    var box = $("letters");
+    box.classList.remove("chosen", "anim");
+    $("btn-kindle").classList.remove("picked");
+    $("btn-sns").classList.remove("picked");
+    void box.offsetWidth;            // 配達アニメーションをもう一度流す
+    box.classList.add("anim");
+  }
   function receiveKindle(){
+    if(!markChosen($("btn-kindle"))) return;
+    var before = forwardTotal().total;
     pushLog("kindle");
     updateStampUI();
     pendingDest = "kindle";
-    $("open-count").textContent = forwardTotal().total;
-    show("opening");
-    window.location.href = "kindle://";
+    var num = $("open-count");
+    setTimeout(function(){
+      num.textContent = before;
+      num.classList.remove("bump");
+      show("opening");
+      setTimeout(function(){
+        num.textContent = before + 1;
+        num.classList.add("bump");          // 灯りがひとつ増える瞬間
+      }, 260);
+      setTimeout(function(){ window.location.href = "kindle://"; }, 650);
+    }, 200);
   }
   $("btn-kindle").addEventListener("click", receiveKindle);
+  /* Kindleから戻ってきたら、開封画面ではなく分岐に戻しておく */
+  var hiddenAt = 0;
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "hidden"){ hiddenAt = Date.now(); return; }
+    if(hiddenAt && Date.now() - hiddenAt > 1500 && $("view-opening").classList.contains("active")) show("fork");
+  });
   $("open-web").addEventListener("click", function(){ window.open("https://read.amazon.co.jp/", "_blank"); });
   $("open-back").addEventListener("click", function(){ show("fork"); });
-  $("btn-sns").addEventListener("click", function(){ choose("sns"); });
+  $("btn-sns").addEventListener("click", function(){
+    if(!markChosen($("btn-sns"))) return;
+    setTimeout(function(){ choose("sns"); }, 200);
+  });
 
   $("result-open").addEventListener("click", function(){
     if(pendingDest === "kindle"){ window.location.href = "kindle://"; }
@@ -762,6 +835,7 @@
     return { total: base + kindle, base: base, kindle: kindle, hasSetup: hasSetup };
   }
   var MILESTONES = [18, 66, 254];
+  var prevLit = null;
   function updateStampUI(){
     var f = forwardTotal();
     var hd = $("hd-count");
@@ -774,7 +848,11 @@
       }
       var pct = next === base ? 100 : Math.min(100, Math.round((f.total - base) / (next - base) * 100));
       var lit = Math.round(pct / 100 * 18), html = "";
-      for(i = 0; i < 18; i++) html += i < lit ? '<span class="on"></span>' : "<span></span>";
+      for(i = 0; i < 18; i++){
+        var fresh = prevLit !== null && i >= prevLit && i < lit;
+        html += i < lit ? '<span class="on' + (fresh ? ' new' : '') + '"></span>' : "<span></span>";
+      }
+      prevLit = lit;
       $("hd-lights").innerHTML = html;
       $("hd-next").textContent = next;
     }
